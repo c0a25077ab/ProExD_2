@@ -3,6 +3,7 @@ import random
 import sys
 import pygame as pg
 import time
+import math
 
 WIDTH, HEIGHT = 1100, 650
 DELTA = {
@@ -52,7 +53,7 @@ def game_over(screen:pg.Surface)-> None:
 
 def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
     """
-    移動量の合計値タプルをキー、画像Surfaceを値とする辞書を返す
+    移動のタプルをキー、適切な画像を値とする辞書を返す
     """
     kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)  # 画像(←)
     kk_img_r = pg.transform.flip(kk_img, True, False)  #右は別の画像
@@ -62,13 +63,27 @@ def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
         (-5,0): pg.transform.rotozoom(kk_img,0,1.0),  # 左
         (-5,-5): pg.transform.rotozoom(kk_img,-45,1.0),  # 左上
         (0,-5): pg.transform.rotozoom(kk_img_r,90,1.0),  # 上
-        (+5,-5): pg.transform.rotozoom(kk_img_r,45,1.0),  # 右上
-        (+5,0): pg.transform.rotozoom(kk_img_r,0,1.0),  # 右
-        (+5,+5): pg.transform.rotozoom(kk_img_r,-45,1.0),  # 右下
-        (0,+5): pg.transform.rotozoom(kk_img_r,-90,1.0),  # 下
-        (-5,+5): pg.transform.rotozoom(kk_img,45,1.0),  # 左下
+        (+5,-5): pg.transform.rotozoom(kk_img_r,45,1.0), 
+        (+5,0): pg.transform.rotozoom(kk_img_r,0,1.0),  
+        (+5,+5): pg.transform.rotozoom(kk_img_r,-45,1.0), 
+        (0,+5): pg.transform.rotozoom(kk_img_r,-90,1.0),  
+        (-5,+5): pg.transform.rotozoom(kk_img,45,1.0),  
     }
     return kk_dict
+
+def calc_orientation(org: pg.Rect, dst: pg.Rect, current_xy: tuple[float, float]) -> tuple[float, float]:
+    """
+    速度ベクトル(vx, vy)を返す
+    ただし距離が300未満の場合はcurrent_xyを返す
+    """
+    x=dst.centerx-org.centerx
+    y=dst.centery-org.centery
+    norm = math.sqrt(x**2+y**2)
+    if norm<300:
+        return current_xy
+    vx =x/norm*math.sqrt(50)
+    vy =y/norm*math.sqrt(50)
+    return vx,vy
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -94,7 +109,7 @@ def main():
         screen.blit(bg_img, [0, 0]) 
 
         if kk_rct.colliderect(bb_rct):  #ゲームオーバー
-            game_over(screen)
+            game_over(screen)#演習1関数
             return
             
         key_lst = pg.key.get_pressed()
@@ -110,14 +125,15 @@ def main():
         kk_imgs=get_kk_imgs()
         kk_img=kk_imgs[tuple(sum_mv)]
         screen.blit(kk_img, kk_rct)
-
+        vx,vy=calc_orientation(bb_rct,kk_rct,(vx,vy))#演習4関数
         bb_rct.move_ip(vx, vy)  # 爆弾の移動
         yoko, tate = check_bound(bb_rct)
-        if not yoko:  # 横方向にはみ出ていたら
-            vx *= -1  # vxの符号を反転させる
-        if not tate:  # 縦方向にはみ出ていたら
-            vy *= -1  # vyの符号を反転させる
+        if not yoko:  
+            vx *= -1  
+        if not tate:  
+            vy *= -1  
 
+        
         screen.blit(bb_img, bb_rct)  # 爆弾の描画
         pg.display.update()
         tmr += 1
