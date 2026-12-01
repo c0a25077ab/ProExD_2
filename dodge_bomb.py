@@ -84,8 +84,9 @@ def calc_orientation(org: pg.Rect, dst: pg.Rect, current_xy: tuple[float, float]
     norm = math.sqrt(x**2+y**2)#差ベクトル
     if norm<300:#300以下の時はそのまま返す。
         return current_xy
-    vx =(x/norm)*math.sqrt(50)#正規化(0~1)×√50
-    vy =(y/norm)*math.sqrt(50)
+    ruto=math.sqrt(50)
+    vx =(x/norm)*ruto#正規化(0~1)×√50
+    vy =(y/norm)*ruto
     return vx,vy
 
 def bb_level() -> tuple[list[pg.Surface], list[int]]:
@@ -96,7 +97,7 @@ def bb_level() -> tuple[list[pg.Surface], list[int]]:
     bb_imgs = []
 
     for r in range(1,11):
-        bb_img = pg.Surface((20 * r, 20 * r))
+        bb_img = pg.Surface((20 * r, 20 * r))#20*1~10段階
         pg.draw.circle(bb_img, (255, 0, 0), (10 * r, 10 * r), 10 * r)
         bb_img.set_colorkey((0, 0, 0))
         bb_imgs.append(bb_img)
@@ -151,6 +152,8 @@ def main():
         kk_img=kk_imgs[tuple(sum_mv)]
         screen.blit(kk_img, kk_rct)
 
+        vx,vy=calc_orientation(bb_rct,kk_rct,(vx,vy))#演習4関数
+        
         Bomb_level=min(tmr // 500,9)#段階取得
         bb_img=bb_imgs[Bomb_level]
         if bb_rct.size != bb_img.get_size():
@@ -160,7 +163,6 @@ def main():
         avy = vy * bb_accs[Bomb_level]
         bb_rct.move_ip(avx, avy)
 
-        vx,vy=calc_orientation(bb_rct,kk_rct,(vx,vy))#演習4関数
         # bb_rct.move_ip(vx, vy)  # 爆弾の移動
         yoko, tate = check_bound(bb_rct)
         if not yoko:  
