@@ -29,6 +29,7 @@ def check_bound(rct: pg.Rect) -> tuple[bool, bool]:
         tate = False
     return yoko, tate
 
+
 def game_over(screen:pg.Surface)-> None:
     """
     GameOver画面を表示する。
@@ -36,20 +37,21 @@ def game_over(screen:pg.Surface)-> None:
     """
     print("ゲームオーバー")
     gok_img = pg.transform.rotozoom(pg.image.load("fig/8.png"), 0, 0.9)
-    go_img = pg.Surface((WIDTH,HEIGHT))
+    go_img = pg.Surface((WIDTH, HEIGHT))
     pg.draw.rect(go_img, (0, 0, 0), pg.Rect(0, 0, WIDTH, HEIGHT))
     go_img.set_alpha(200) 
-    fonto =pg.font.Font(None,80)
-    txt=fonto.render("Game Over",True,(255,255,255)) 
-    txt_rct = txt.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+    fonto = pg.font.Font(None,80)
+    txt = fonto.render("Game Over",True,(255,255,255)) 
+    txt_rct = txt.get_rect(center = (WIDTH // 2, HEIGHT // 2))
     go_img.blit(txt, txt_rct)
-    gok_rct = gok_img.get_rect(center=(WIDTH // 2 - 190, HEIGHT // 2))  # 文字の左
+    gok_rct = gok_img.get_rect(center = (WIDTH // 2 - 190, HEIGHT // 2))  # 文字の左
     go_img.blit(gok_img, gok_rct)
     screen.blit(go_img, [0, 0])
 
     pg.display.update()
     time.sleep(5)
 # def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
+
 
 def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
     """
@@ -82,12 +84,13 @@ def calc_orientation(org: pg.Rect, dst: pg.Rect, current_xy: tuple[float, float]
     x=dst.centerx-org.centerx
     y=dst.centery-org.centery
     norm = math.sqrt(x**2+y**2)#差ベクトル
-    if norm<300:#300以下の時はそのまま返す。
+    if norm < 300:#300以下の時はそのまま返す。
         return current_xy
     ruto=math.sqrt(50)
-    vx =(x/norm)*ruto#正規化(0~1)×√50
-    vy =(y/norm)*ruto
+    vx = (x/norm)*ruto#正規化(0~1)×√50
+    vy = (y/norm)*ruto
     return vx,vy
+
 
 def bb_level() -> tuple[list[pg.Surface], list[int]]:
     """
@@ -96,7 +99,7 @@ def bb_level() -> tuple[list[pg.Surface], list[int]]:
     """
     bb_imgs = []
 
-    for r in range(1,11):
+    for r in range(1, 11):
         bb_img = pg.Surface((20 * r, 20 * r))#20*1~10段階
         pg.draw.circle(bb_img, (255, 0, 0), (10 * r, 10 * r), 10 * r)
         bb_img.set_colorkey((0, 0, 0))
@@ -105,6 +108,7 @@ def bb_level() -> tuple[list[pg.Surface], list[int]]:
     bb_accs = [a for a in range(1, 11)]
 
     return bb_imgs, bb_accs
+
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -169,7 +173,6 @@ def main():
             vx *= -1  
         if not tate:  
             vy *= -1  
-
         
         screen.blit(bb_img, bb_rct)  # 爆弾の描画
         pg.display.update()
